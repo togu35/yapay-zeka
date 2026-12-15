@@ -5,7 +5,7 @@ using UnityEngine;
 /// Girişler yalnızca Input System'den (PlayerControls) okunur.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
-public class PlayerController : MonoBehaviour
+public class PlayerController : MonoBehaviour, IDebuggable
 {
     [Header("Hareket")]
     [SerializeField] private float walkSpeed = 4f;
@@ -47,14 +47,16 @@ public class PlayerController : MonoBehaviour
             cameraTransform = Camera.main.transform;
     }
 
-    private void OnEnable()
+private void OnEnable()
     {
+        if (controls == null) controls = new PlayerControls(); // oyun modunda kod yeniden derlenirse
         controls.Player.Enable();
         controls.Player.Interact.performed += OnInteract;
     }
 
-    private void OnDisable()
+private void OnDisable()
     {
+        if (controls == null) return;
         controls.Player.Interact.performed -= OnInteract;
         controls.Player.Disable();
     }
@@ -130,5 +132,16 @@ public class PlayerController : MonoBehaviour
         Gizmos.DrawWireSphere(transform.position, interactRadius);
         Gizmos.color = new Color(1f, 0.5f, 0f);
         Gizmos.DrawWireSphere(transform.position, sprintNoiseRadius);
+    }
+
+
+public void AppendDebugText(System.Text.StringBuilder sb)
+    {
+        sb.Append(IsSprinting ? "Koşuyor (ses " + sprintNoiseRadius.ToString("0") + ")" : "Sessiz").Append('\n');
+    }
+
+    public void DrawDebug(AIDebugDraw draw)
+    {
+        if (IsSprinting) draw.Circle(transform.position, sprintNoiseRadius, new Color(1f, 0.5f, 0f));
     }
 }
